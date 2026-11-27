@@ -11,6 +11,16 @@ const controlList = {
             "checked": true
         },
         {
+            "type": "checkbox",
+            "group": "overlay",
+            "legend": "<b>X</b>",
+            "name": "overlayCheckButtons",
+            "value": "Wildruhezone",
+            "id": "wrz",
+            "label": " Wildruhezone (Österreich)",
+            "checked": true
+        },
+        {
             "type": "checkbox", 
             "group": "overlay",
             "legend": "<b>X</b>",

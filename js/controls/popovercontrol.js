@@ -17,13 +17,21 @@ const popOverControl = (map) => {
 
         const featureArray = map.getFeaturesAtPixel(evt.pixel);
 
-        if (!featureArray) return;
-        const topFeature = featureArray[0];
+        // topmost feature that has popup content (skips e.g. the Oberallgäu mask)
+        const topFeature = (featureArray || []).find(f => f.get('modal'));
+        if (!topFeature) return;
 
         let clickedFeatureModal = topFeature.get('modal');
         let clickedFeatureRule = topFeature.get('regelung') || topFeature.get('Regelung') || "";
         let clickedLayerName = topFeature.get('objectcode') || topFeature.get('Objectcode') || topFeature.get('Objektcode') || topFeature.get('Objektcode') || "";
-        let customText = topFeature.get('c_text') ? '<br>' + topFeature.get('c_text') : 0;
+        // c_text overrides the default per-type sentence; an empty string suppresses it
+        let cText = topFeature.get('c_text');
+        let hasCustomText = cText !== null && cText !== undefined;
+        let customText = cText ? '<br>' + cText : '';
+        let url = topFeature.get('url');
+        let link = url
+            ? `<p class="oal__popover__link"><a href="${url}" target="_blank" rel="noopener">Weitere Informationen zum Schutzgebiet</a></p>`
+            : '';
         console.log(clickedFeatureRule)
         let clickedFeatureName = topFeature.get('name') || topFeature.get('Name') || "";
         if (!clickedFeatureModal) return;
@@ -34,11 +42,12 @@ const popOverControl = (map) => {
             "WWSG" : "<br>Schutzzweck gilt nur für die Wintermonate und auf freiwilliger Basis (15.12 bis 30.04)",
             "Wildschutzgebiet" : "<br>Schutzzweck gilt nur für die Wintermonate",
             "WSG" : "<br>Schutzzweck gilt nur für die Wintermonate",
+            "Wildruhezone" : "",
             "Naturschutzgebiet" : "",
             "Landschaftsschutzgebiet" : ""
         }
 
-        const tmpl = '%TYP%<h3>%NAME% </h3><div class="comment"> %REGEL% %REGEL2%</div>%ICONS%</div>';
+        const tmpl = '%TYP%<h3>%NAME% </h3><div class="comment"> %REGEL% %REGEL2%</div>%LINK%%ICONS%</div>';
         fetch(`./static/pages/${clickedFeatureModal}-icons.html`)
         .then(response => response.text())
         .then( 
@@ -47,7 +56,8 @@ const popOverControl = (map) => {
                 .replace("%TYP%", clickedLayerName) 
                 .replace("%NAME%", `${clickedFeatureName}  <br>`)
                 .replace("%REGEL%", clickedFeatureRule)
-                .replace("%REGEL2%",  customText || regel2_msg[clickedLayerName])  
+                .replace("%REGEL2%", hasCustomText ? customText : (regel2_msg[clickedLayerName] || ''))
+                .replace("%LINK%", link)
                 .replace("%ICONS%", response)
                 popOverModal.innerHTML += PopOverContent
                 popOverContainer.classList.add('oal__popover--show');

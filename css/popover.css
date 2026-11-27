@@ -78,3 +78,12 @@
   }
 
 
+
+  .oal__popover__link {
+    margin: 0.5rem 0 1rem;
+  }
+
+  .oal__popover__link a {
+    color: #B30200;
+    text-decoration: underline;
+  }

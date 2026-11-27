@@ -24,6 +24,11 @@ const wwsg_style = new Style({
     fill: new Fill({
       color: wwsg_color,
     }),
+    // outline so adjacent areas (e.g. Hinterbolgen Bolgengrat / Bolgengrat Südseite / Wannenkopf) stay distinguishable
+    stroke: new Stroke({
+      color: '#7a7c00',
+      width: 1.5
+    }),
     text: new Text({
         font: font,
         placement: 'center',
@@ -34,6 +39,9 @@ const wwsg_style = new Style({
   });
 
 
+// Geometries of the cross-border areas come from Digitize the Planet (CC BY 4.0, sources DAV, Land Tirol, RDG, LfU Bayern)
+const dtp_attribution = 'Grenznahe Schutzgebiete: <a href="https://platform.digitizetheplanet.org" target="_blank">Digitize the Planet</a> (CC BY 4.0)';
+
 const wwsgLayer = new VectorLayer({
     visible: true,
     opacity: .6,
@@ -42,6 +50,8 @@ const wwsgLayer = new VectorLayer({
     title: 'Waldwirtschaftschutzgebiete',
     source: new VectorSource({
       url: 'static/data/wwsg.geojson',
+      // Alpenwald + Hennenalpe come from OpenStreetMap (ODbL)
+      attributions: [dtp_attribution, 'Alpenwald, Hennenalpe: © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> (ODbL)'],
       format: new GeoJSON(),
     }),
     // style: geoJsonStyle
@@ -50,6 +60,31 @@ const wwsgLayer = new VectorLayer({
         wwsg_style.getText().setText(feature.get('name'));
         return wwsg_style;
       }
+  });
+
+
+// WILDRUHEZONE (Österreich)
+const wrz_style = new Style({
+    fill: new Fill({
+      color: '#ff8c00',
+    }),
+    stroke: new Stroke({
+      color: '#b35f00',
+      width: 1.5
+    }),
+});
+
+const wrzLayer = new VectorLayer({
+    visible: true,
+    opacity: .6,
+    zIndex: 5,
+    title: 'Wildruhezone',
+    source: new VectorSource({
+      url: 'static/data/wrz.geojson',
+      format: new GeoJSON(),
+      attributions: dtp_attribution,
+    }),
+    style: wrz_style
   });
 
 
@@ -74,6 +109,7 @@ const wsgLayer = new VectorLayer({
     title: 'Wildschutzgebiet',
     source: new VectorSource({
       url: 'static/data/wsg.geojson',
+      attributions: dtp_attribution,
       format: new GeoJSON(),
     }),
     style: function (feature) {
@@ -133,6 +169,7 @@ const nsgLayer = new VectorLayer({
   title: 'Naturschutzgebiet',
   source: new VectorSource({
     url: 'static/data/nsg.geojson',
+    attributions: dtp_attribution,
     format: new GeoJSON(),
   }),
   style: function (feature) {
@@ -181,7 +218,8 @@ const oa_Layer = new VectorLayer({
   visible: true,
   opacity: 0.6,
   declutter: true,
-  zIndex: 20,
+  // below the protected areas: only fades the basemap outside Oberallgäu, cross-border areas stay visible
+  zIndex: 0,
   title: 'Oberallgäu',
   source: new VectorSource({
     url: 'static/data/maske.geojson',
@@ -195,6 +233,7 @@ const oa_Layer = new VectorLayer({
 
 const overlayGroup = new LayerGroup({
     layers: [
+        wrzLayer,
         wwsgLayer,
         wsgLayer,
         nsgLayer,
