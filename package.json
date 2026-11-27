@@ -16,6 +16,7 @@
         "copy-assets": "cp -r static/* dist/static",
         "init": "npm run clean-dist && npm run copy-assets",
         "start": "npm run init && touch index.html && parcel index.html --no-cache",
-        "build": "npm run init && parcel build --log-level verbose --no-cache  --public-url '.' index.html"
+        "build": "npm run init && parcel build --log-level verbose --no-cache  --public-url '.' index.html",
+        "deploy": "npm run build && gh-pages -d dist -m \"Deploy build\""
     }
 }
