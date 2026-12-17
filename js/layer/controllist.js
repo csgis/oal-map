@@ -1,3 +1,16 @@
+import { SHOW_GRENZNAH } from './grenznah.js';
+
+const wrzEntry = {
+    "type": "checkbox",
+    "group": "overlay",
+    "legend": "<b>X</b>",
+    "name": "overlayCheckButtons",
+    "value": "Wildruhezone",
+    "id": "wrz",
+    "label": " Wildruhezone (Österreich)",
+    "checked": true
+};
+
 const controlList = { 
         "overlays": [       
         {
@@ -10,16 +23,7 @@ const controlList = {
             "label": " Wald-Wild-Schongebiet",
             "checked": true
         },
-        {
-            "type": "checkbox",
-            "group": "overlay",
-            "legend": "<b>X</b>",
-            "name": "overlayCheckButtons",
-            "value": "Wildruhezone",
-            "id": "wrz",
-            "label": " Wildruhezone (Österreich)",
-            "checked": true
-        },
+        ...(SHOW_GRENZNAH ? [wrzEntry] : []),
         {
             "type": "checkbox", 
             "group": "overlay",

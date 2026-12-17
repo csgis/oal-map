@@ -10,6 +10,7 @@ import Style from 'ol/style/Style';
 import Text from 'ol/style/Text';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
+import { SHOW_GRENZNAH } from './grenznah.js';
 
 // Overlays
 
@@ -39,8 +40,11 @@ const wwsg_style = new Style({
   });
 
 
+const isHidden = (feature) => !SHOW_GRENZNAH && feature.get('grenznah');
+
 // Geometries of the cross-border areas come from Digitize the Planet (CC BY 4.0, sources DAV, Land Tirol, RDG, LfU Bayern)
 const dtp_attribution = 'Grenznahe Schutzgebiete: <a href="https://platform.digitizetheplanet.org" target="_blank">Digitize the Planet</a> (CC BY 4.0)';
+const osm_attribution = 'Alpenwald, Hennenalpe: © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> (ODbL)';
 
 const wwsgLayer = new VectorLayer({
     visible: true,
@@ -51,12 +55,12 @@ const wwsgLayer = new VectorLayer({
     source: new VectorSource({
       url: 'static/data/wwsg.geojson',
       // Alpenwald + Hennenalpe come from OpenStreetMap (ODbL)
-      attributions: [dtp_attribution, 'Alpenwald, Hennenalpe: © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> (ODbL)'],
+      attributions: SHOW_GRENZNAH ? [dtp_attribution, osm_attribution] : undefined,
       format: new GeoJSON(),
     }),
     // style: geoJsonStyle
     style: function (feature) {
-       console.log(feature.get('Name')); 
+        if (isHidden(feature)) return null;
         wwsg_style.getText().setText(feature.get('name'));
         return wwsg_style;
       }
@@ -109,7 +113,8 @@ const wsgLayer = new VectorLayer({
     title: 'Wildschutzgebiet',
     source: new VectorSource({
       url: 'static/data/wsg.geojson',
-      attributions: dtp_attribution,
+      // Scheidtobel (Tabelle 1) comes from Digitize the Planet
+      attributions: SHOW_GRENZNAH ? dtp_attribution : 'Scheidtobel: <a href="https://platform.digitizetheplanet.org" target="_blank">Digitize the Planet</a> (CC BY 4.0)',
       format: new GeoJSON(),
     }),
     style: function (feature) {
@@ -169,10 +174,11 @@ const nsgLayer = new VectorLayer({
   title: 'Naturschutzgebiet',
   source: new VectorSource({
     url: 'static/data/nsg.geojson',
-    attributions: dtp_attribution,
+    attributions: SHOW_GRENZNAH ? dtp_attribution : undefined,
     format: new GeoJSON(),
   }),
   style: function (feature) {
+      if (isHidden(feature)) return null;
       return NSG_style;
     }
 });  
@@ -233,7 +239,7 @@ const oa_Layer = new VectorLayer({
 
 const overlayGroup = new LayerGroup({
     layers: [
-        wrzLayer,
+        ...(SHOW_GRENZNAH ? [wrzLayer] : []),
         wwsgLayer,
         wsgLayer,
         nsgLayer,
