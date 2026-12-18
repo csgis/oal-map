@@ -21,6 +21,7 @@ import popOverControl from './controls/popovercontrol';
 import qrAction from './controls/qr_action';
 import qrGenerator from './controls/qrgenerator';
 import selectInteraction from './interactions/selectinteraction';
+import highlight from './interactions/highlight';
 
 /** 
  * URL Handling
@@ -62,6 +63,9 @@ const map = new Map({
 
 map.addLayer(baseLayerGroup)
 map.addLayer(overlayGroup)
+
+// ?highlight=Schatthalde_Wannenkopf
+highlight(map, overlayGroup)
 
 /** 
  * Register MAP Controls 

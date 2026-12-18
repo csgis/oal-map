@@ -2,6 +2,7 @@ import {fromLonLat, toLonLat} from 'ol/proj';
 
 import QRCode from 'qrcode'
 import { saveAs } from 'file-saver';
+import { HIGHLIGHT_PARAM } from '../interactions/highlight.js';
 
 const qrAction = (evt) => {
     const canvas = document.querySelector('.qr__canvas')
@@ -10,11 +11,15 @@ const qrAction = (evt) => {
     const lonLat = toLonLat(map.getView().getCenter());
     const c_zoom = map.getView().getZoom();
     let baseUrl = window.location.href.split("?")[0];
+    // keep the highlighted area (?highlight=...) in the URL and the QR code
+    const highlighted = new URLSearchParams(window.location.search).get(HIGHLIGHT_PARAM);
     window.history.pushState('name', '', baseUrl);
     let currentURL = window.location.href;
-    window.history.replaceState("", "", currentURL + "?lon=" + lonLat[0] + "&lat=" + lonLat[1] + "&zoom=" + c_zoom);
+    let query = "?lon=" + lonLat[0] + "&lat=" + lonLat[1] + "&zoom=" + c_zoom;
+    if (highlighted) query += "&" + HIGHLIGHT_PARAM + "=" + encodeURIComponent(highlighted);
+    window.history.replaceState("", "", currentURL + query);
 
-    var currentURL_string = currentURL + "?lon=" + lonLat[0] + "&lat=" + lonLat[1] + "&zoom=" + c_zoom;
+    var currentURL_string = currentURL + query;
 
     QRCode.toCanvas(canvas, currentURL_string, { version: 10, scale: 10 }, function (error) {
         if (error) console.error(error)
